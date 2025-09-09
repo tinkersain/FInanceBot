@@ -1,0 +1,381 @@
+{% extends "base.html" %} {% block title %}Personal Finance Bot - AI-Powered
+Financial Management{% endblock %} {% block content %}
+<!-- Hero Section -->
+<div class="row mb-5">
+  <div class="col-12 text-center">
+    <div class="hero-section py-5">
+      <h1 class="display-4 fw-bold text-primary mb-4">
+        <i class="fas fa-robot me-3"></i>Personal Finance Bot
+      </h1>
+      <p class="lead text-muted mb-4">
+        AI-powered financial management that tracks your spending, suggests
+        savings tips, and creates smart budget plans
+      </p>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg me-3">
+        <i class="fas fa-chart-pie me-2"></i>Go to Dashboard
+      </a>
+      <button
+        class="btn btn-outline-primary btn-lg"
+        onclick="scrollToFeatures()"
+      >
+        <i class="fas fa-info-circle me-2"></i>Learn More
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Features Section -->
+<div id="features" class="row mb-5">
+  <div class="col-12 text-center mb-4">
+    <h2 class="fw-bold text-primary">Smart Financial Features</h2>
+    <p class="text-muted">
+      Powered by Google Gemini AI for intelligent financial insights
+    </p>
+  </div>
+
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 feature-card">
+      <div class="card-body text-center">
+        <div class="feature-icon mb-3">
+          <i class="fas fa-chart-line fa-3x text-primary"></i>
+        </div>
+        <h5 class="card-title">Smart Expense Tracking</h5>
+        <p class="card-text">
+          Automatically categorize your transactions using AI. Track spending
+          patterns and get real-time insights into your financial habits.
+        </p>
+        <ul class="list-unstyled text-start">
+          <li>
+            <i class="fas fa-check text-success me-2"></i>Auto-categorization
+          </li>
+          <li>
+            <i class="fas fa-check text-success me-2"></i>Pattern recognition
+          </li>
+          <li>
+            <i class="fas fa-check text-success me-2"></i>Visual analytics
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 feature-card">
+      <div class="card-body text-center">
+        <div class="feature-icon mb-3">
+          <i class="fas fa-piggy-bank fa-3x text-success"></i>
+        </div>
+        <h5 class="card-title">AI Savings Tips</h5>
+        <p class="card-text">
+          Get personalized savings recommendations based on your spending
+          behavior. Discover new ways to save money without sacrificing your
+          lifestyle.
+        </p>
+        <ul class="list-unstyled text-start">
+          <li>
+            <i class="fas fa-check text-success me-2"></i>Personalized advice
+          </li>
+          <li>
+            <i class="fas fa-check text-success me-2"></i>Spending optimization
+          </li>
+          <li>
+            <i class="fas fa-check text-success me-2"></i>Goal-based planning
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 feature-card">
+      <div class="card-body text-center">
+        <div class="feature-icon mb-3">
+          <i class="fas fa-calculator fa-3x text-warning"></i>
+        </div>
+        <h5 class="card-title">Smart Budget Planning</h5>
+        <p class="card-text">
+          AI-generated budget plans tailored to your income and spending
+          patterns. Follow the 50/30/20 rule with personalized adjustments.
+        </p>
+        <ul class="list-unstyled text-start">
+          <li>
+            <i class="fas fa-check text-success me-2"></i>Custom allocations
+          </li>
+          <li>
+            <i class="fas fa-check text-success me-2"></i>Progress tracking
+          </li>
+          <li>
+            <i class="fas fa-check text-success me-2"></i>Smart adjustments
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="row mb-5">
+  <div class="col-12 text-center mb-4">
+    <h2 class="fw-bold text-primary">How It Works</h2>
+    <p class="text-muted">Simple steps to take control of your finances</p>
+  </div>
+
+  <div class="col-md-3 mb-4">
+    <div class="text-center">
+      <div class="step-number mb-3">
+        <span class="badge bg-primary rounded-pill fs-4 p-3">1</span>
+      </div>
+      <h5>Add Transactions</h5>
+      <p class="text-muted">
+        Input your income and expenses. Our AI automatically categorizes them
+        for you.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-4">
+    <div class="text-center">
+      <div class="step-number mb-3">
+        <span class="badge bg-success rounded-pill fs-4 p-3">2</span>
+      </div>
+      <h5>Get AI Insights</h5>
+      <p class="text-muted">
+        Receive personalized analysis of your spending patterns and financial
+        health.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-4">
+    <div class="text-center">
+      <div class="step-number mb-3">
+        <span class="badge bg-warning rounded-pill fs-4 p-3">3</span>
+      </div>
+      <h5>Create Smart Budgets</h5>
+      <p class="text-muted">
+        Let AI suggest optimal budget allocations based on your income and
+        goals.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-4">
+    <div class="text-center">
+      <div class="step-number mb-3">
+        <span class="badge bg-info rounded-pill fs-4 p-3">4</span>
+      </div>
+      <h5>Achieve Goals</h5>
+      <p class="text-muted">
+        Follow AI recommendations to save more, spend wisely, and reach your
+        financial goals.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Demo Section -->
+<div class="row mb-5">
+  <div class="col-12">
+    <div class="card bg-gradient">
+      <div
+        class="card-body text-center py-5"
+        style="
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+        "
+      >
+        <h3 class="mb-4">Ready to Take Control of Your Finances?</h3>
+        <p class="lead mb-4">
+          Join thousands of users who are already saving more and spending
+          smarter with AI assistance.
+        </p>
+        <div class="row justify-content-center">
+          <div class="col-md-8">
+            <div class="row text-center">
+              <div class="col-md-4">
+                <i class="fas fa-users fa-2x mb-2"></i>
+                <h4>1,000+</h4>
+                <p>Active Users</p>
+              </div>
+              <div class="col-md-4">
+                <i class="fas fa-dollar-sign fa-2x mb-2"></i>
+                <h4>$50K+</h4>
+                <p>Money Saved</p>
+              </div>
+              <div class="col-md-4">
+                <i class="fas fa-star fa-2x mb-2"></i>
+                <h4>4.8/5</h4>
+                <p>User Rating</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg mt-3">
+          <i class="fas fa-rocket me-2"></i>Start Your Financial Journey
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Start Guide -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-play-circle me-2"></i>Quick Start Guide
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <h6 class="text-primary">Getting Started</h6>
+            <ol>
+              <li>
+                Navigate to the <strong>Dashboard</strong> to see your financial
+                overview
+              </li>
+              <li>Add your first transaction using the quick form</li>
+              <li>Let AI categorize your expenses automatically</li>
+              <li>View your spending patterns in beautiful charts</li>
+            </ol>
+
+            <h6 class="text-success mt-4">AI Features</h6>
+            <ul>
+              <li>
+                <strong>Smart Categorization:</strong> AI automatically sorts
+                your transactions
+              </li>
+              <li>
+                <strong>Spending Insights:</strong> Get analysis of your
+                financial patterns
+              </li>
+              <li>
+                <strong>Savings Tips:</strong> Personalized recommendations to
+                save money
+              </li>
+              <li>
+                <strong>Budget Planning:</strong> AI-suggested budget
+                allocations
+              </li>
+            </ul>
+          </div>
+
+          <div class="col-md-6">
+            <h6 class="text-warning">Pro Tips</h6>
+            <ul>
+              <li>Add transactions regularly for better AI insights</li>
+              <li>
+                Use descriptive transaction names for accurate categorization
+              </li>
+              <li>Check the AI Assistant dropdown for personalized advice</li>
+              <li>Set up a monthly budget to track your progress</li>
+            </ul>
+
+            <div class="alert alert-info mt-4">
+              <i class="fas fa-lightbulb me-2"></i>
+              <strong>Tip:</strong> The more data you provide, the better your
+              AI insights become!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hero-section {
+    background: linear-gradient(
+      135deg,
+      rgba(52, 152, 219, 0.1),
+      rgba(155, 89, 182, 0.1)
+    );
+    border-radius: 20px;
+    margin: 20px 0;
+  }
+
+  .feature-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: none;
+    border-radius: 15px;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  }
+
+  .feature-icon {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step-number {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bg-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .feature-card {
+    animation: fadeInUp 0.6s ease-out;
+  }
+
+  .feature-card:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .feature-card:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+</style>
+
+<script>
+  function scrollToFeatures() {
+    document.getElementById("features").scrollIntoView({
+      behavior: "smooth",
+    });
+  }
+
+  // Add some interactive elements
+  document.addEventListener("DOMContentLoaded", function () {
+    // Animate stats on scroll
+    const observerOptions = {
+      threshold: 0.5,
+      rootMargin: "0px 0px -100px 0px",
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = "fadeInUp 0.6s ease-out";
+        }
+      });
+    }, observerOptions);
+
+    // Observe feature cards
+    document.querySelectorAll(".feature-card").forEach((card) => {
+      observer.observe(card);
+    });
+  });
+</script>
+{% endblock %}

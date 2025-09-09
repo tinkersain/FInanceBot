@@ -1,0 +1,619 @@
+{% extends "base.html" %} {% block title %}Budget Planning - Personal Finance
+Bot{% endblock %} {% block content %}
+<div class="row mb-4">
+  <div class="col-md-8">
+    <h1 class="display-6 fw-bold text-primary">
+      <i class="fas fa-calculator me-3"></i>Budget Planning
+    </h1>
+    <p class="text-muted">
+      Create and manage your monthly budget with AI assistance
+    </p>
+  </div>
+  <div class="col-md-4 text-end">
+    <button class="btn btn-success me-2" onclick="getBudgetSuggestions()">
+      <i class="fas fa-robot me-2"></i>Get AI Suggestions
+    </button>
+    <button
+      class="btn btn-primary"
+      data-bs-toggle="modal"
+      data-bs-target="#budgetModal"
+    >
+      <i class="fas fa-plus me-2"></i>Create Budget
+    </button>
+  </div>
+</div>
+
+<!-- Current Budget Overview -->
+{% if budget %}
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+          Current Budget - {{ budget.month }}/{{ budget.year }}
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="text-center">
+              <h3 class="text-primary">
+                ${{ "%.2f"|format(budget.total_budget) }}
+              </h3>
+              <p class="text-muted mb-0">Total Budget</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="text-center">
+              <h3 class="text-success" id="totalSpent">$0.00</h3>
+              <p class="text-muted mb-0">Spent This Month</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="text-center">
+              <h3 class="text-warning" id="remaining">
+                ${{ "%.2f"|format(budget.total_budget) }}
+              </h3>
+              <p class="text-muted mb-0">Remaining</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <div class="d-flex justify-content-between mb-2">
+            <span>Budget Progress</span>
+            <span id="budgetPercentage">0%</span>
+          </div>
+          <div class="progress" style="height: 25px">
+            <div
+              class="progress-bar"
+              id="budgetProgressBar"
+              role="progressbar"
+              style="width: 0%"
+            >
+              0%
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Category Budget Breakdown -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-info text-white">
+        <h5 class="mb-0">Category Budget Breakdown</h5>
+      </div>
+      <div class="card-body">
+        <div id="categoryBudgets">
+          <!-- Category budgets will be loaded here -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<!-- No Budget Created -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card bg-light">
+      <div class="card-body text-center py-5">
+        <i class="fas fa-calculator fa-4x text-muted mb-4"></i>
+        <h3>No Budget Created</h3>
+        <p class="text-muted mb-4">
+          Create your first budget to start tracking your monthly spending
+          goals. Our AI can help suggest optimal allocations based on your
+          spending patterns.
+        </p>
+        <button
+          class="btn btn-primary btn-lg me-3"
+          data-bs-toggle="modal"
+          data-bs-target="#budgetModal"
+        >
+          <i class="fas fa-plus me-2"></i>Create Your First Budget
+        </button>
+        <button
+          class="btn btn-outline-success btn-lg"
+          onclick="getBudgetSuggestions()"
+        >
+          <i class="fas fa-robot me-2"></i>Get AI Suggestions
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Budget Tips and Insights -->
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="card">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Budget Tips</h5>
+      </div>
+      <div class="card-body">
+        <div id="budgetTips">
+          <div class="tip-item mb-3 p-3 bg-light rounded">
+            <i class="fas fa-chart-pie text-primary me-2"></i>
+            <strong>50/30/20 Rule:</strong> Allocate 50% for needs, 30% for
+            wants, and 20% for savings.
+          </div>
+          <div class="tip-item mb-3 p-3 bg-light rounded">
+            <i class="fas fa-piggy-bank text-success me-2"></i>
+            <strong>Emergency Fund:</strong> Aim to save 3-6 months of expenses
+            for emergencies.
+          </div>
+          <div class="tip-item mb-3 p-3 bg-light rounded">
+            <i class="fas fa-chart-line text-warning me-2"></i>
+            <strong>Track Regularly:</strong> Review your budget weekly to stay
+            on track.
+          </div>
+          <div class="tip-item mb-3 p-3 bg-light rounded">
+            <i class="fas fa-adjust text-info me-2"></i>
+            <strong>Be Flexible:</strong> Adjust your budget as your income or
+            expenses change.
+          </div>
+        </div>
+        <button
+          class="btn btn-outline-success w-100"
+          onclick="getSavingsTips()"
+        >
+          <i class="fas fa-robot me-2"></i>Get Personalized Tips
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="card">
+      <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0">
+          <i class="fas fa-chart-bar me-2"></i>Spending Analysis
+        </h5>
+      </div>
+      <div class="card-body">
+        <canvas id="spendingChart" height="200"></canvas>
+        <div class="mt-3">
+          <button class="btn btn-outline-primary w-100" onclick="getInsights()">
+            <i class="fas fa-robot me-2"></i>Get AI Analysis
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Budget Modal -->
+<div class="modal fade" id="budgetModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">Create Monthly Budget</h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <form id="budgetForm">
+        <div class="modal-body">
+          <div class="mb-4">
+            <label class="form-label">Total Monthly Budget *</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input
+                type="number"
+                class="form-control"
+                id="totalBudget"
+                step="0.01"
+                required
+              />
+            </div>
+            <div class="form-text">Enter your total monthly budget amount</div>
+          </div>
+
+          <h6 class="mb-3">Category Allocations</h6>
+          <div class="row" id="categoryAllocations">
+            {% for category in categories %}
+            <div class="col-md-6 mb-3">
+              <label class="form-label">{{ category.name }}</label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input
+                  type="number"
+                  class="form-control category-budget"
+                  id="budget-{{ category.id }}"
+                  data-category="{{ category.name }}"
+                  step="0.01"
+                  placeholder="0.00"
+                />
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="alert alert-info mt-3">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Tip:</strong> Leave category amounts empty to get AI
+            suggestions, or fill them manually.
+          </div>
+
+          <div class="mt-3">
+            <div class="d-flex justify-content-between">
+              <span>Total Allocated:</span>
+              <span id="totalAllocated" class="fw-bold">$0.00</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span>Remaining:</span>
+              <span id="remainingBudget" class="fw-bold">$0.00</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-outline-success"
+            onclick="loadAISuggestions()"
+          >
+            <i class="fas fa-robot me-2"></i>Auto-Fill with AI
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save me-2"></i>Create Budget
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      loadSpendingChart();
+      loadCurrentBudgetStatus();
+      setupBudgetForm();
+
+      {% if budget %}
+      loadCategoryBudgets();
+      {% endif %}
+  });
+
+  async function loadCurrentBudgetStatus() {
+      try {
+          const response = await fetch('/api/spending-summary');
+          const data = await response.json();
+
+          if (data.category_spending) {
+              const totalSpent = data.category_spending.reduce((sum, item) => sum + item.amount, 0);
+              const budgetTotal = {{ budget.total_budget if budget else 0 }};
+              const remaining = budgetTotal - totalSpent;
+              const percentage = budgetTotal > 0 ? (totalSpent / budgetTotal) * 100 : 0;
+
+              // Update display
+              document.getElementById('totalSpent').textContent = formatCurrency(totalSpent);
+              document.getElementById('remaining').textContent = formatCurrency(remaining);
+              document.getElementById('budgetPercentage').textContent = percentage.toFixed(1) + '%';
+
+              // Update progress bar
+              const progressBar = document.getElementById('budgetProgressBar');
+              if (progressBar) {
+                  const clampedPercentage = Math.min(percentage, 100);
+                  progressBar.style.width = clampedPercentage + '%';
+                  progressBar.textContent = clampedPercentage.toFixed(1) + '%';
+
+                  // Color coding
+                  if (percentage > 90) {
+                      progressBar.className = 'progress-bar bg-danger';
+                  } else if (percentage > 70) {
+                      progressBar.className = 'progress-bar bg-warning';
+                  } else {
+                      progressBar.className = 'progress-bar bg-success';
+                  }
+              }
+          }
+      } catch (error) {
+          console.error('Error loading budget status:', error);
+      }
+  }
+
+  async function loadCategoryBudgets() {
+      const budgetData = {{ budget.get_category_budgets() | tojsonfilter if budget else '{}' }};
+      const container = document.getElementById('categoryBudgets');
+
+      try {
+          const response = await fetch('/api/spending-summary');
+          const data = await response.json();
+
+          const categorySpending = {};
+          if (data.category_spending) {
+              data.category_spending.forEach(item => {
+                  categorySpending[item.category] = item.amount;
+              });
+          }
+
+          // Create category budget cards
+          let html = '<div class="row">';
+          Object.entries(budgetData).forEach(([category, budgetAmount]) => {
+              const spent = categorySpending[category] || 0;
+              const remaining = budgetAmount - spent;
+              const percentage = budgetAmount > 0 ? (spent / budgetAmount) * 100 : 0;
+
+              html += `
+                  <div class="col-md-4 mb-3">
+                      <div class="card">
+                          <div class="card-body">
+                              <h6 class="card-title">${category}</h6>
+                              <div class="d-flex justify-content-between mb-2">
+                                  <span>Spent: ${formatCurrency(spent)}</span>
+                                  <span>Budget: ${formatCurrency(budgetAmount)}</span>
+                              </div>
+                              <div class="progress mb-2">
+                                  <div class="progress-bar ${percentage > 90 ? 'bg-danger' : percentage > 70 ? 'bg-warning' : 'bg-success'}"
+                                       style="width: ${Math.min(percentage, 100)}%">
+                                      ${percentage.toFixed(1)}%
+                                  </div>
+                              </div>
+                              <small class="text-muted">
+                                  ${remaining >= 0 ? 'Remaining: ' + formatCurrency(remaining) : 'Over by: ' + formatCurrency(Math.abs(remaining))}
+                              </small>
+                          </div>
+                      </div>
+                  </div>
+              `;
+          });
+          html += '</div>';
+
+          container.innerHTML = html;
+
+      } catch (error) {
+          console.error('Error loading category budgets:', error);
+          container.innerHTML = '<p class="text-muted">Error loading category budgets.</p>';
+      }
+  }
+
+  async function loadSpendingChart() {
+      try {
+          const response = await fetch('/api/spending-summary');
+          const data = await response.json();
+
+          if (data.category_spending && data.category_spending.length > 0) {
+              const ctx = document.getElementById('spendingChart').getContext('2d');
+              new Chart(ctx, {
+                  type: 'doughnut',
+                  data: {
+                      labels: data.category_spending.map(item => item.category),
+                      datasets: [{
+                          data: data.category_spending.map(item => item.amount),
+                          backgroundColor: [
+                              '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                              '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF'
+                          ]
+                      }]
+                  },
+                  options: {
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                          legend: {
+                              position: 'bottom',
+                              labels: {
+                                  boxWidth: 12,
+                                  font: {
+                                      size: 11
+                                  }
+                              }
+                          }
+                      }
+                  }
+              });
+          }
+      } catch (error) {
+          console.error('Error loading spending chart:', error);
+      }
+  }
+
+  function setupBudgetForm() {
+      const totalBudgetInput = document.getElementById('totalBudget');
+      const categoryInputs = document.querySelectorAll('.category-budget');
+      const totalAllocated = document.getElementById('totalAllocated');
+      const remainingBudget = document.getElementById('remainingBudget');
+
+      function updateTotals() {
+          const total = parseFloat(totalBudgetInput.value) || 0;
+          let allocated = 0;
+
+          categoryInputs.forEach(input => {
+              allocated += parseFloat(input.value) || 0;
+          });
+
+          totalAllocated.textContent = formatCurrency(allocated);
+          remainingBudget.textContent = formatCurrency(total - allocated);
+
+          // Color coding
+          if (total - allocated < 0) {
+              remainingBudget.className = 'fw-bold text-danger';
+          } else if (total - allocated === 0) {
+              remainingBudget.className = 'fw-bold text-success';
+          } else {
+              remainingBudget.className = 'fw-bold text-primary';
+          }
+      }
+
+      totalBudgetInput.addEventListener('input', updateTotals);
+      categoryInputs.forEach(input => {
+          input.addEventListener('input', updateTotals);
+      });
+
+      // Form submission
+      document.getElementById('budgetForm').addEventListener('submit', handleBudgetSubmission);
+  }
+
+  async function handleBudgetSubmission(event) {
+      event.preventDefault();
+
+      const totalBudget = parseFloat(document.getElementById('totalBudget').value);
+      if (!totalBudget || totalBudget <= 0) {
+          showToast('Please enter a valid total budget amount', 'danger');
+          return;
+      }
+
+      // Collect category budgets
+      const categoryBudgets = {};
+      document.querySelectorAll('.category-budget').forEach(input => {
+          if (input.value && parseFloat(input.value) > 0) {
+              categoryBudgets[input.dataset.category] = parseFloat(input.value);
+          }
+      });
+
+      const budgetData = {
+          total_budget: totalBudget,
+          category_budgets: categoryBudgets
+      };
+
+      try {
+          const response = await fetch('/api/budget', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(budgetData)
+          });
+
+          if (response.ok) {
+              showToast('Budget created successfully!', 'success');
+              bootstrap.Modal.getInstance(document.getElementById('budgetModal')).hide();
+
+              // Refresh page to show new budget
+              setTimeout(() => {
+                  window.location.reload();
+              }, 1000);
+
+          } else {
+              const error = await response.json();
+              showToast(error.error || 'Error creating budget', 'danger');
+          }
+
+      } catch (error) {
+          console.error('Error creating budget:', error);
+          showToast('Network error. Please try again.', 'danger');
+      }
+  }
+
+  async function loadAISuggestions() {
+      try {
+          showToast('Loading AI budget suggestions...', 'info');
+
+          const response = await fetch('/api/budget-suggestions');
+          const data = await response.json();
+
+          if (data.suggestions && data.suggestions.category_allocations) {
+              const suggestions = data.suggestions;
+
+              // Fill total budget
+              if (suggestions.total_budget) {
+                  document.getElementById('totalBudget').value = suggestions.total_budget.toFixed(2);
+              }
+
+              // Fill category allocations
+              Object.entries(suggestions.category_allocations).forEach(([category, amount]) => {
+                  const input = document.querySelector(`[data-category="${category}"]`);
+                  if (input) {
+                      input.value = amount.toFixed(2);
+                  }
+              });
+
+              // Update totals
+              const event = new Event('input');
+              document.getElementById('totalBudget').dispatchEvent(event);
+
+              showToast('AI suggestions loaded!', 'success');
+
+          } else {
+              showToast('Unable to generate suggestions. Please add more transaction data.', 'warning');
+          }
+
+      } catch (error) {
+          console.error('Error loading AI suggestions:', error);
+          showToast('Error loading AI suggestions', 'danger');
+      }
+  }
+
+  // Auto-refresh every 5 minutes
+  setInterval(() => {
+      loadCurrentBudgetStatus();
+      {% if budget %}
+      loadCategoryBudgets();
+      {% endif %}
+  }, 300000);
+</script>
+
+<style>
+  .tip-item {
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+  }
+
+  .tip-item:hover {
+    border-left-color: var(--primary-color);
+    transform: translateX(5px);
+  }
+
+  .progress {
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    transition: width 0.6s ease;
+  }
+
+  .card {
+    transition: transform 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+  }
+
+  .modal-header {
+    border-bottom: none;
+  }
+
+  .modal-footer {
+    border-top: none;
+  }
+
+  .category-budget:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
+  }
+
+  #spendingChart {
+    max-height: 200px;
+  }
+
+  @media (max-width: 768px) {
+    .display-6 {
+      font-size: 1.8rem;
+    }
+
+    .btn-lg {
+      font-size: 1rem;
+      padding: 0.5rem 1rem;
+    }
+
+    .col-md-4 {
+      margin-bottom: 1rem;
+    }
+  }
+</style>
+{% endblock %}

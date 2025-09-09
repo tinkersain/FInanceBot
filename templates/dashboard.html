@@ -1,0 +1,395 @@
+{% extends "base.html" %} {% block title %}Dashboard - Personal Finance Bot{%
+endblock %} {% block content %}
+<div class="row mb-4">
+  <div class="col-12">
+    <h1 class="display-6 fw-bold text-primary">
+      <i class="fas fa-chart-pie me-3"></i>Financial Dashboard
+    </h1>
+    <p class="text-muted">Your complete financial overview for this month</p>
+  </div>
+</div>
+
+<!-- Financial Stats Cards -->
+<div class="row mb-4">
+  <div class="col-md-3 mb-3">
+    <div class="card stats-card income-card">
+      <div class="card-body text-center">
+        <i class="fas fa-arrow-up fa-2x mb-2"></i>
+        <h6 class="card-title">Monthly Income</h6>
+        <h3 class="card-text">${{ "%.2f"|format(data.monthly_income) }}</h3>
+        <small>This month</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-3">
+    <div class="card stats-card expense-card">
+      <div class="card-body text-center">
+        <i class="fas fa-arrow-down fa-2x mb-2"></i>
+        <h6 class="card-title">Monthly Expenses</h6>
+        <h3 class="card-text">${{ "%.2f"|format(data.monthly_expenses) }}</h3>
+        <small>This month</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-3">
+    <div class="card stats-card budget-card">
+      <div class="card-body text-center">
+        <i class="fas fa-wallet fa-2x mb-2"></i>
+        <h6 class="card-title">Remaining Budget</h6>
+        <h3 class="card-text">${{ "%.2f"|format(data.remaining_budget) }}</h3>
+        <small>Left to spend</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-3">
+    <div class="card stats-card">
+      <div class="card-body text-center">
+        <i class="fas fa-chart-line fa-2x mb-2"></i>
+        <h6 class="card-title">Net Worth</h6>
+        <h3 class="card-text">
+          ${{ "%.2f"|format(data.monthly_income - data.monthly_expenses) }}
+        </h3>
+        <small>This month</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+  <div class="col-md-6 mb-3">
+    <div class="card">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-chart-pie me-2"></i>Spending by Category
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="chart-container">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-3">
+    <div class="card">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-chart-line me-2"></i>Daily Spending Trend
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="chart-container">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions and Recent Transactions -->
+<div class="row">
+  <div class="col-md-4 mb-3">
+    <div class="card">
+      <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-plus me-2"></i>Quick Add Transaction
+        </h5>
+      </div>
+      <div class="card-body">
+        <form id="quickTransactionForm">
+          <div class="mb-3">
+            <label class="form-label">Amount</label>
+            <input
+              type="number"
+              class="form-control"
+              id="quickAmount"
+              step="0.01"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <input
+              type="text"
+              class="form-control"
+              id="quickDescription"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Type</label>
+            <select class="form-select" id="quickType" required>
+              <option value="">Select type</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="fas fa-plus me-2"></i>Add Transaction
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8 mb-3">
+    <div class="card">
+      <div
+        class="card-header bg-info text-white d-flex justify-content-between align-items-center"
+      >
+        <h5 class="mb-0">
+          <i class="fas fa-clock me-2"></i>Recent Transactions
+        </h5>
+        <a
+          href="{{ url_for('transactions') }}"
+          class="btn btn-outline-light btn-sm"
+        >
+          View All <i class="fas fa-arrow-right ms-1"></i>
+        </a>
+      </div>
+      <div class="card-body">
+        {% if data.recent_transactions %}
+        <div id="recentTransactionsList">
+          {% for transaction in data.recent_transactions %}
+          <div class="transaction-item {{ transaction.transaction_type }}">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ transaction.description }}</strong>
+                <br />
+                <small class="text-muted">
+                  <i class="fas fa-tag me-1"></i>
+                  {{ transaction.category.name if transaction.category else
+                  'Uncategorized' }} •
+                  <i class="fas fa-calendar me-1"></i>
+                  {{ transaction.date.strftime('%Y-%m-%d') }}
+                </small>
+              </div>
+              <div class="text-end">
+                <span
+                  class="h5 mb-0 {{ 'text-success' if transaction.transaction_type == 'income' else 'text-danger' }}"
+                >
+                  {{ '+' if transaction.transaction_type == 'income' else '-'
+                  }}${{ "%.2f"|format(transaction.amount) }}
+                </span>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+          <i class="fas fa-receipt fa-3x mb-3"></i>
+          <p>No transactions yet. Start by adding your first transaction!</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Budget Progress (if budget exists) -->
+{% if data.current_budget %}
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="fas fa-target me-2"></i>Budget Progress</h5>
+      </div>
+      <div class="card-body">
+        {% set budget_used = (data.monthly_expenses /
+        data.current_budget.total_budget * 100) if
+        data.current_budget.total_budget > 0 else 0 %}
+        <div class="row">
+          <div class="col-md-8">
+            <div class="d-flex justify-content-between mb-2">
+              <span>Budget Used</span>
+              <span
+                >${{ "%.2f"|format(data.monthly_expenses) }} / ${{
+                "%.2f"|format(data.current_budget.total_budget) }}</span
+              >
+            </div>
+            <div class="progress" style="height: 20px">
+              <div
+                class="progress-bar {{ 'bg-success' if budget_used < 70 else 'bg-warning' if budget_used < 90 else 'bg-danger' }}"
+                style="width: {{ budget_used }}%"
+              >
+                {{ "%.1f"|format(budget_used) }}%
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4 text-end">
+            <h4
+              class="text-{{ 'success' if data.remaining_budget > 0 else 'danger' }}"
+            >
+              ${{ "%.2f"|format(data.remaining_budget) }}
+            </h4>
+            <small
+              >{{ 'Remaining' if data.remaining_budget > 0 else 'Over Budget'
+              }}</small
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+  // Initialize charts when page loads
+  document.addEventListener("DOMContentLoaded", function () {
+    loadCharts();
+
+    // Setup quick transaction form
+    document
+      .getElementById("quickTransactionForm")
+      .addEventListener("submit", handleQuickTransaction);
+  });
+
+  async function loadCharts() {
+    try {
+      const response = await fetch("/api/spending-summary");
+      const data = await response.json();
+
+      // Category Pie Chart
+      if (data.category_spending && data.category_spending.length > 0) {
+        const ctx1 = document.getElementById("categoryChart").getContext("2d");
+        new Chart(ctx1, {
+          type: "pie",
+          data: {
+            labels: data.category_spending.map((item) => item.category),
+            datasets: [
+              {
+                data: data.category_spending.map((item) => item.amount),
+                backgroundColor: [
+                  "#FF6384",
+                  "#36A2EB",
+                  "#FFCE56",
+                  "#4BC0C0",
+                  "#9966FF",
+                  "#FF9F40",
+                  "#FF6384",
+                  "#C9CBCF",
+                  "#4BC0C0",
+                  "#FF6384",
+                  "#36A2EB",
+                ],
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "bottom",
+              },
+            },
+          },
+        });
+      }
+
+      // Daily Spending Line Chart
+      if (data.daily_spending && data.daily_spending.length > 0) {
+        const ctx2 = document.getElementById("trendChart").getContext("2d");
+        new Chart(ctx2, {
+          type: "line",
+          data: {
+            labels: data.daily_spending.map((item) =>
+              new Date(item.date).toLocaleDateString()
+            ),
+            datasets: [
+              {
+                label: "Daily Spending",
+                data: data.daily_spending.map((item) => item.amount),
+                borderColor: "#36A2EB",
+                backgroundColor: "rgba(54, 162, 235, 0.1)",
+                tension: 0.4,
+                fill: true,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: function (value) {
+                    return "$" + value.toFixed(2);
+                  },
+                },
+              },
+            },
+            plugins: {
+              legend: {
+                display: false,
+              },
+            },
+          },
+        });
+      }
+    } catch (error) {
+      console.error("Error loading charts:", error);
+    }
+  }
+
+  async function handleQuickTransaction(event) {
+    event.preventDefault();
+
+    const amount = document.getElementById("quickAmount").value;
+    const description = document.getElementById("quickDescription").value;
+    const type = document.getElementById("quickType").value;
+
+    if (!validateForm("quickTransactionForm")) {
+      showToast("Please fill in all required fields", "danger");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/transactions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          amount: parseFloat(amount),
+          description: description,
+          transaction_type: type,
+          date: new Date().toISOString().split("T")[0],
+        }),
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        showToast("Transaction added successfully!", "success");
+
+        // Reset form
+        document.getElementById("quickTransactionForm").reset();
+
+        // Refresh page data
+        setTimeout(() => {
+          window.location.reload();
+        }, 1500);
+      } else {
+        const error = await response.json();
+        showToast(error.error || "Error adding transaction", "danger");
+      }
+    } catch (error) {
+      console.error("Error adding transaction:", error);
+      showToast("Network error. Please try again.", "danger");
+    }
+  }
+
+  // Auto-refresh dashboard every 5 minutes
+  setInterval(() => {
+    loadCharts();
+  }, 300000);
+</script>
+{% endblock %}

@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Personal Finance Bot{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+    <style>
+      :root {
+        --primary-color: #2c3e50;
+        --secondary-color: #3498db;
+        --success-color: #27ae60;
+        --warning-color: #f39c12;
+        --danger-color: #e74c3c;
+        --light-bg: #f8f9fa;
+      }
+
+      body {
+        background-color: var(--light-bg);
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      .navbar {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--secondary-color)
+        );
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .navbar-brand {
+        font-weight: bold;
+        font-size: 1.5rem;
+      }
+
+      .nav-link {
+        font-weight: 500;
+        transition: all 0.3s ease;
+      }
+
+      .nav-link:hover {
+        transform: translateY(-2px);
+      }
+
+      .card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      }
+
+      .stats-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .income-card {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      }
+
+      .expense-card {
+        background: linear-gradient(135deg, #fc466b 0%, #3f5efb 100%);
+      }
+
+      .budget-card {
+        background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        color: #333;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--secondary-color), #5dade2);
+        border: none;
+        border-radius: 25px;
+        padding: 10px 25px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+      }
+
+      .chart-container {
+        position: relative;
+        height: 400px;
+        margin: 20px 0;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+      }
+
+      .alert {
+        border-radius: 10px;
+        border: none;
+      }
+
+      .transaction-item {
+        border-left: 4px solid var(--secondary-color);
+        margin-bottom: 10px;
+        padding: 15px;
+        background: white;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+      }
+
+      .transaction-item:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .expense {
+        border-left-color: var(--danger-color);
+      }
+
+      .income {
+        border-left-color: var(--success-color);
+      }
+
+      .footer {
+        background: var(--primary-color);
+        color: white;
+        padding: 20px 0;
+        margin-top: 50px;
+      }
+
+      @media (max-width: 768px) {
+        .chart-container {
+          height: 300px;
+        }
+
+        .stats-card h3 {
+          font-size: 1.2rem;
+        }
+      }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="{{ url_for('index') }}">
+          <i class="fas fa-wallet me-2"></i>Finance Bot
+        </a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-chart-pie me-1"></i>Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('transactions') }}">
+                <i class="fas fa-list me-1"></i>Transactions
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('budget') }}">
+                <i class="fas fa-calculator me-1"></i>Budget
+              </a>
+            </li>
+          </ul>
+
+          <ul class="navbar-nav">
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                role="button"
+                data-bs-toggle="dropdown"
+              >
+                <i class="fas fa-robot me-1"></i>AI Assistant
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item" href="#" onclick="getInsights()">
+                    <i class="fas fa-lightbulb me-2"></i>Get Insights
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#" onclick="getSavingsTips()">
+                    <i class="fas fa-piggy-bank me-2"></i>Savings Tips
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="#"
+                    onclick="getBudgetSuggestions()"
+                  >
+                    <i class="fas fa-chart-line me-2"></i>Budget Help
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %}
+    <div class="container mt-3">
+      {% for category, message in messages %}
+      <div
+        class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show"
+        role="alert"
+      >
+        {{ message }}
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %} {% endwith %}
+
+    <!-- Main Content -->
+    <main class="container mt-4">{% block content %}{% endblock %}</main>
+
+    <!-- AI Insights Modal -->
+    <div class="modal fade" id="aiInsightsModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title">
+              <i class="fas fa-robot me-2"></i>AI Financial Insights
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div id="aiInsightsContent" class="loading">
+              <i class="fas fa-spinner fa-spin"></i> Analyzing your financial
+              data...
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto">
+      <div class="container text-center">
+        <span
+          >&copy; 2025 Personal Finance Bot. Powered by AI for smarter financial
+          decisions.</span
+        >
+      </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script>
+      // Global functions for AI features
+      async function getInsights() {
+        const modal = new bootstrap.Modal(
+          document.getElementById("aiInsightsModal")
+        );
+        const content = document.getElementById("aiInsightsContent");
+
+        content.innerHTML =
+          '<i class="fas fa-spinner fa-spin"></i> Analyzing your financial data...';
+        modal.show();
+
+        try {
+          const response = await fetch("/api/insights");
+          const data = await response.json();
+
+          if (data.insights && data.insights.length > 0) {
+            content.innerHTML = `
+                        <div class="insights-list">
+                            ${data.insights
+                              .map(
+                                (insight, index) => `
+                                <div class="insight-item mb-3 p-3 bg-light rounded">
+                                    <i class="fas fa-lightbulb text-warning me-2"></i>
+                                    <strong>Insight ${
+                                      index + 1
+                                    }:</strong> ${insight}
+                                </div>
+                            `
+                              )
+                              .join("")}
+                        </div>
+                    `;
+          } else {
+            content.innerHTML =
+              "<p>No insights available. Add more transactions to get personalized analysis.</p>";
+          }
+        } catch (error) {
+          content.innerHTML =
+            '<p class="text-danger">Error loading insights. Please try again later.</p>';
+        }
+      }
+
+      async function getSavingsTips() {
+        const modal = new bootstrap.Modal(
+          document.getElementById("aiInsightsModal")
+        );
+        const content = document.getElementById("aiInsightsContent");
+
+        document.querySelector("#aiInsightsModal .modal-title").innerHTML =
+          '<i class="fas fa-piggy-bank me-2"></i>AI Savings Tips';
+        content.innerHTML =
+          '<i class="fas fa-spinner fa-spin"></i> Generating personalized savings tips...';
+        modal.show();
+
+        try {
+          const response = await fetch("/api/savings-tips");
+          const data = await response.json();
+
+          if (data.tips && data.tips.length > 0) {
+            content.innerHTML = `
+                        <div class="tips-list">
+                            ${data.tips
+                              .map(
+                                (tip, index) => `
+                                <div class="tip-item mb-3 p-3 bg-success bg-opacity-10 rounded border-start border-success border-4">
+                                    <i class="fas fa-dollar-sign text-success me-2"></i>
+                                    <strong>Tip ${index + 1}:</strong> ${tip}
+                                </div>
+                            `
+                              )
+                              .join("")}
+                        </div>
+                    `;
+          } else {
+            content.innerHTML =
+              "<p>No savings tips available. Add more expense data to get personalized recommendations.</p>";
+          }
+        } catch (error) {
+          content.innerHTML =
+            '<p class="text-danger">Error loading savings tips. Please try again later.</p>';
+        }
+      }
+
+      async function getBudgetSuggestions() {
+        const modal = new bootstrap.Modal(
+          document.getElementById("aiInsightsModal")
+        );
+        const content = document.getElementById("aiInsightsContent");
+
+        document.querySelector("#aiInsightsModal .modal-title").innerHTML =
+          '<i class="fas fa-chart-line me-2"></i>AI Budget Suggestions';
+        content.innerHTML =
+          '<i class="fas fa-spinner fa-spin"></i> Creating budget recommendations...';
+        modal.show();
+
+        try {
+          const response = await fetch("/api/budget-suggestions");
+          const data = await response.json();
+
+          if (data.suggestions) {
+            const suggestions = data.suggestions;
+            content.innerHTML = `
+                        <div class="budget-suggestions">
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="card bg-primary text-white">
+                                        <div class="card-body text-center">
+                                            <h5>Recommended Budget</h5>
+                                            <h3>${
+                                              suggestions.total_budget?.toFixed(
+                                                2
+                                              ) || "0.00"
+                                            }</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card bg-success text-white">
+                                        <div class="card-body text-center">
+                                            <h5>Monthly Savings</h5>
+                                            <h3>${
+                                              suggestions.savings_allocation?.toFixed(
+                                                2
+                                              ) || "0.00"
+                                            }</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${
+                              suggestions.category_allocations
+                                ? `
+                                <h6>Category Allocations:</h6>
+                                <div class="row">
+                                    ${Object.entries(
+                                      suggestions.category_allocations
+                                    )
+                                      .map(
+                                        ([category, amount]) => `
+                                        <div class="col-md-6 mb-2">
+                                            <div class="d-flex justify-content-between align-items-center p-2 bg-light rounded">
+                                                <span>${category}</span>
+                                                <span class="fw-bold">${amount.toFixed(
+                                                  2
+                                                )}</span>
+                                            </div>
+                                        </div>
+                                    `
+                                      )
+                                      .join("")}
+                                </div>
+                            `
+                                : ""
+                            }
+                            
+                            ${
+                              suggestions.key_recommendations
+                                ? `
+                                <h6 class="mt-4">Key Recommendations:</h6>
+                                <ul class="list-group list-group-flush">
+                                    ${suggestions.key_recommendations
+                                      .map(
+                                        (rec) => `
+                                        <li class="list-group-item">
+                                            <i class="fas fa-check-circle text-success me-2"></i>${rec}
+                                        </li>
+                                    `
+                                      )
+                                      .join("")}
+                                </ul>
+                            `
+                                : ""
+                            }
+                        </div>
+                    `;
+          } else {
+            content.innerHTML =
+              "<p>Unable to generate budget suggestions. Please ensure you have sufficient transaction history.</p>";
+          }
+        } catch (error) {
+          content.innerHTML =
+            '<p class="text-danger">Error loading budget suggestions. Please try again later.</p>';
+        }
+      }
+
+      // Utility functions
+      function formatCurrency(amount) {
+        return new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+        }).format(amount);
+      }
+
+      function showToast(message, type = "success") {
+        const toastContainer =
+          document.getElementById("toastContainer") || createToastContainer();
+        const toast = document.createElement("div");
+        toast.className = `toast align-items-center text-white bg-${type} border-0`;
+        toast.setAttribute("role", "alert");
+
+        toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+
+        toastContainer.appendChild(toast);
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+
+        // Remove toast after it's hidden
+        toast.addEventListener("hidden.bs.toast", () => {
+          toast.remove();
+        });
+      }
+
+      function createToastContainer() {
+        const container = document.createElement("div");
+        container.id = "toastContainer";
+        container.className =
+          "toast-container position-fixed bottom-0 end-0 p-3";
+        container.style.zIndex = "9999";
+        document.body.appendChild(container);
+        return container;
+      }
+
+      // Form validation helper
+      function validateForm(formId) {
+        const form = document.getElementById(formId);
+        const inputs = form.querySelectorAll(
+          "input[required], select[required]"
+        );
+        let isValid = true;
+
+        inputs.forEach((input) => {
+          if (!input.value.trim()) {
+            input.classList.add("is-invalid");
+            isValid = false;
+          } else {
+            input.classList.remove("is-invalid");
+          }
+        });
+
+        return isValid;
+      }
+    </script>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>
